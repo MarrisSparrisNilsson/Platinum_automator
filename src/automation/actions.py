@@ -2,6 +2,7 @@ from threading import current_thread
 
 import keyboard
 
+from src.UI.CLI.SoftReset.soft_reset_menus import do_save_today
 from src.automation import controls, in_game_menu_controls
 from src.core.App import app_context
 from src.core.enums import InGameMenuSlots
@@ -46,15 +47,22 @@ def egg_hunt(_a, _b):
     # encounter_detector.encounter_detection(search_encounter_func, end_encounter_func=Flee.flee_encounter, search_args=search_args)
 
 
-def soft_reset_hunt(_a, _b):
+def soft_reset_hunt(encounter_phase, _b):
     hunt_manager = HuntStateManager.get_instance()
-    # hunt_mode = hunt_manager.get_hunt_mode()
-    # print(f"Beginning {hunt_mode} hunt!")
-    if not hunt_manager.get_was_hunted_today():
-        in_game_menu_controls.execute_inGame_menu_action(InGameMenuSlots.SAVE)
+
+    is_new_day = not hunt_manager.get_was_hunted_today()
+    if is_new_day:
+        # No reason to save if you are at the same location,
+        # even if its a new day.
+        if do_save_today():
+            in_game_menu_controls.execute_inGame_menu_action(InGameMenuSlots.SAVE)
     if ShutdownStateManager.get_instance().is_shutting_down():
         return
-    encounter_detector.encounter_detection(search_encounter_func=soft_reset.static_encounter, end_encounter_func=flee.soft_reset)
+
+    encounter_detector.encounter_detection(
+        search_encounter_func=lambda arg: soft_reset.basic_reset(encounter_phase),
+        end_encounter_func=flee.soft_reset,
+    )
 
 
 def regular_hunt(search_encounter_func, search_args):

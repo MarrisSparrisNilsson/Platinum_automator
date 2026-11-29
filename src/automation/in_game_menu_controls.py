@@ -3,9 +3,10 @@ import time
 import pyautogui
 
 from src.automation import controls
-from src.core.enums import BagSlots, InGameMenuSlots, UtilityItems
+from src.core.enums import BagSlots, InGameMenuSlots, SoftResetTypes, UtilityItems
 from src.core.Game import game_context, normalize_pixel_coords, normalize_region
 from src.definitions import SRC_DIR
+from src.states.Hunt import HuntStateManager
 from src.states.Pause import PauseStateManager
 from src.states.Shutdown import ShutdownStateManager
 from src.vision.game_ui_detector import (
@@ -53,14 +54,16 @@ def execute_inGame_menu_action(menu_num: InGameMenuSlots, utility_item: list[Uti
                     elif utility_slot_value == BagSlots.KEY_ITEMS:
                         register_key_item(i, register)
                     time.sleep(0.5)
+
+            # Close bag and menu
+            for i in range(5):
+                controls.b_button()
+                time.sleep(0.5)
         case InGameMenuSlots.SAVE:
             save_in_game()
+            controls.b_button()
         case _:
             print("Input did not match any menu slots.")
-    # Close bag and menu
-    for i in range(5):
-        controls.b_button()
-        time.sleep(0.5)
 
 
 @controls.require_desmume_focus
@@ -85,12 +88,25 @@ def register_key_item(i: int, register: bool = True):
 def find_menu_action(menu_num: InGameMenuSlots):
 
     # Pixel in the middle of the orange rectangle (on the height axis) of the top most menu.
-    menu_p = normalize_pixel_coords(
+
+    pixel = (
         UI_ELEMENT_PIXELS["menu_action"][0],
         UI_ELEMENT_PIXELS["menu_action"][1] + menu_num.value * UI_ELEMENT_PIXELS["menu_action_offset"],
     )
+    menu_p = normalize_pixel_coords(*pixel)
+
+    available_list_options = 7
+    if HuntStateManager.get_instance().get_hunt_method() == SoftResetTypes.STARTER.value:
+        available_list_options = 5
+
+    x, y, width, height = UI_ELEMENTS["menu_name"]
+
+    name_path = SRC_DIR / "assets/images/local/menu_name.png"
 
     pyautogui.moveTo(menu_p)
+
+    list_option = 0
+    is_first_try = True
 
     # Find menu action
     while True:
@@ -98,18 +114,47 @@ def find_menu_action(menu_num: InGameMenuSlots):
         if ShutdownStateManager.get_instance().is_shutting_down():
             return
 
-        if pyautogui.pixelMatchesColor(menu_p[0], menu_p[1], (255, 107, 16)):
-            break
+        region = (
+            x,
+            y + list_option * UI_ELEMENT_PIXELS["menu_action_offset"],
+            width,
+            height,
+        )
+
+        if pyautogui.pixelMatchesColor(*menu_p, expectedRGBColor=(255, 107, 16)):
+            if is_first_try:
+                list_option = menu_num.value
+            is_first_try = False
+            pyautogui.screenshot(str(name_path), region)
+            if is_target_string_found(
+                menu_num.name,
+                name_path,
+                print_reading=True,
+            ):
+                break
+
+        # Choose the fastest scroll action
+        if menu_num.value > InGameMenuSlots.TRAINER_CARD.value:
+            controls.up()
+            if not is_first_try:
+                list_option = (list_option - 1) % available_list_options
         else:
-            # Choose the fastest scroll action
-            if menu_num.value > InGameMenuSlots.TRAINER_CARD.value:
-                controls.up()
-            else:
-                controls.down()
+            controls.down()
+            if not is_first_try:
+                list_option = (list_option + 1) % available_list_options
+
+        if not is_first_try:
+            pixel = (
+                UI_ELEMENT_PIXELS["menu_action"][0],
+                UI_ELEMENT_PIXELS["menu_action"][1] + list_option * UI_ELEMENT_PIXELS["menu_action_offset"],
+            )
+            menu_p = normalize_pixel_coords(*pixel)
+            pyautogui.moveTo(menu_p)
 
 
 @controls.require_desmume_focus
 def save_in_game():
+    """Save phase is active until the big white save box closes."""
     save_box_x, save_box_y = normalize_pixel_coords(*UI_ELEMENT_PIXELS["save_box"])
     start_save_box = pyautogui.pixel(save_box_x, save_box_y)
     while True:
@@ -117,9 +162,9 @@ def save_in_game():
             return True
 
         controls.a_button()
-        time.sleep(0.5)
+        time.sleep(0.4)
 
-        if pyautogui.pixelMatchesColor(save_box_x, save_box_y, start_save_box):
+        if not pyautogui.pixelMatchesColor(save_box_x, save_box_y, start_save_box):
             print("Game is saved!")
             return True
 

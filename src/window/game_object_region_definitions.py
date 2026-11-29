@@ -1,7 +1,8 @@
 UI_ELEMENTS = {
     "inventory_item": (13, 695, 110, 110),
     "pokemon_name": (3, 177, 240, 57),
-    "menu": (309, 185, 124, 77),
+    "menu": (509, 185, 124, 77),
+    "menu_name": (700, 120, 200, 80),
     "run_btn": (2300, 1100, 550, 300),
     "item_name": (419, 150, 408, 50),
 }
@@ -23,8 +24,15 @@ UI_ELEMENT_PIXELS = {
     "sparkle_3": (886, 224),
     "sparkle_4": (694, 86),
     "sparkle_5": (885, 486),
+    "starter_sparkle_1": (115, 533),
+    "starter_sparkle_2": (366, 486),
+    "starter_sparkle_3": (39, 584),
+    "starter_sparkle_4": (473, 535),
+    "starter_sparkle_5": (137, 413),
     "excl_middle_up": (485, 350),
     "excl_left": (465, 350),
     "excl_middle_down": (484, 370),
     "excl_right": (505, 350),
+    "pokemon_battle_box": (301, 182),
+    "starter_pokemon_battle_box": (657, 590),
 }

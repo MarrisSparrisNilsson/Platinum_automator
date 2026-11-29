@@ -3,11 +3,6 @@ from enum import Enum, IntEnum, StrEnum, auto
 import emoji
 
 
-class EncounterTimeout(IntEnum):
-    REGULAR = 4
-    LEGENDARY = 3
-
-
 class UtilityItems(StrEnum):
     NULL = "NULL"
     REPEL = "REPEL"
@@ -71,6 +66,17 @@ class WalkTypes(StrEnum):
 class FishingTypes(StrEnum):
     REGULAR = "Regular fishing"
     FEEBAS = "Feebas hunt"
+
+
+class SoftResetTypes(StrEnum):
+    STATIC = "Static soft reset"
+    STARTER = "Starter hunt"
+
+
+class StarterNames(StrEnum):
+    TURTWIG = "TURTWIG"
+    CHIMCHAR = "CHIMCHAR"
+    PIPLUP = "PIPLUP"
 
 
 class FeebasHuntConfig(Enum):

@@ -44,9 +44,8 @@ def main():
 
         try:
             shutdown_thread.start()
-            set_window_focus()
-            time.sleep(1)
-            find_pause_and_resume()
+            # set_window_focus()
+            
             # TODO: INVESTIGATE IF THIS IS NECESSARY, OR IF IT CAN BE REMOVED
             # if not DEBUG_MODE:
             # window_monitor_thread = thread.Thread(target=app_context.monitor_window, name="___monitor_window_thread___", daemon=True)

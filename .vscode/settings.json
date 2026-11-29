@@ -5,9 +5,11 @@
 	"cSpell.words": [
 		"autoflush",
 		"automator",
+		"CHIMCHAR",
 		"DESMUME",
 		"emojize",
 		"feebas",
+		"PIPLUP",
 		"POKEDEX",
 		"POKERADAR",
 		"poketch",
@@ -16,7 +18,8 @@
 		"pytest",
 		"pywindow",
 		"sessionmaker",
-		"Tesseract"
+		"Tesseract",
+		"TURTWIG"
 	],
 	"python.testing.pytestEnabled": true,
 	"python.testing.unittestEnabled": false,

@@ -16,8 +16,8 @@ def dialog_is_open():
         return False
 
 
-def has_background_changed(x, y, pixel):
-    if not pyautogui.pixelMatchesColor(x, y, pixel):
+def has_background_changed(x, y, pixelColor):
+    if not pyautogui.pixelMatchesColor(x, y, pixelColor):
         #  print(f"P: {pyautogui.pixel(x, y)}, {pixel}")
         return True
     else:
@@ -32,7 +32,7 @@ def is_same_object_showing(obj_image_path, region):
         return False
 
 
-def is_target_string_found(target_string: str, target_string_img_path: Path, accuracy=0.5):
+def is_target_string_found(target_string: str, target_string_img_path: Path, accuracy=0.5, print_reading=False):
     """
     Checks if the target string is found.
     """
@@ -64,7 +64,8 @@ def is_target_string_found(target_string: str, target_string_img_path: Path, acc
         reading = pytesseract.image_to_string(str(target_string_img_path), config=reading_configs[i])
         reading = str(reading).strip().lower()
 
-        # print(reading)
+        if print_reading:
+            print(f'Reading: "{reading}"')
 
         if reading == target_string:
             return True

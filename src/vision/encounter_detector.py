@@ -8,12 +8,18 @@ import pyautogui
 from src.audio.sound_player import play_sound
 from src.automation import controls
 from src.core.App import app_context
+from src.core.enums import HuntMode, SoftResetTypes
 from src.core.Game import normalize_pixel_coords
 from src.database.repositories import PokemonHuntRepository as hunt_db
 from src.states.Hunt import HuntStateManager
 from src.states.Pause import PauseStateManager
 from src.states.Shutdown import ShutdownStateManager
-from src.vision.battle_detector import find_sparkles, was_target_pokemon_found
+from src.vision.battle_detector import (
+    find_pokemon_battle_box,
+    find_sparkles,
+    was_target_pokemon_found,
+)
+from src.window.focus import find_pause_and_resume
 from src.window.game_object_region_definitions import UI_ELEMENT_PIXELS
 
 
@@ -80,6 +86,7 @@ def has_encounter_started(pixel_one: tuple[int, int], pixel_two: tuple[int, int]
         return False
 
 
+@controls.require_desmume_focus
 def encounter_detection(
     search_encounter_func,
     end_encounter_func,
@@ -89,6 +96,9 @@ def encounter_detection(
     if not callable(search_encounter_func) and not callable(end_encounter_func):
         print("Missing encounter functions.")
         exit(-1)
+
+    time.sleep(1)
+    find_pause_and_resume()
 
     p1, p2 = get_encounter_pixels()
 
@@ -102,18 +112,24 @@ def encounter_detection(
     pause_search_encounter_event.set()
 
     search_encounter_thread = thread.Thread(
-        target=search_encounter_func, name="___search_encounter_thread___", args=[search_args], daemon=True
+        target=search_encounter_func,
+        name="___search_encounter_thread___",
+        args=[search_args],
+        daemon=True,
     )
     search_encounter_thread.start()
 
     hunt_manager = HuntStateManager.get_instance()
     pokemon_name = hunt_manager.get_hunted_pokemon_name()
     hunt_id = hunt_manager.get_hunt_id()
-    timeout = hunt_manager.get_encounter_timeout()
+    hunt_mode = hunt_manager.get_hunt_mode()
+
+    is_soft_reset_hunt = hunt_mode == HuntMode.SOFT_RESET.value
+    is_starter_hunt = SoftResetTypes.STARTER.value == hunt_manager.get_hunt_method()
 
     shiny_is_found = False
-
     while not shiny_is_found:
+        target_found = False
         PauseStateManager.get_instance().check_encounter_detection_breakpoint()
 
         if ShutdownStateManager.get_instance().is_shutting_down():
@@ -123,34 +139,32 @@ def encounter_detection(
             pause_search_encounter_event.clear()  # Pauses search_encounter_func
             controls.clear_movement()  # Stops movement / button presses
 
-            # print("\nWaiting:", timeout, "seconds.")
-            time.sleep(timeout)  # Time of encounter intro
+            find_pokemon_battle_box(is_starter_hunt)
 
             if ShutdownStateManager.get_instance().is_shutting_down():
                 return
 
-            """
-            NOTE: Using Tesseract (OCR) to read encountered pokemon name and verify with HuntStateManager._pokemon_name
-                    if true then increment current hunted pokemon encounters by one.
-            """
+            # Read pokemon encounter name
+            if not is_soft_reset_hunt:
+                target_found = was_target_pokemon_found(pokemon_name)
 
-            target_found = was_target_pokemon_found(pokemon_name)
-            if target_found and not shiny_is_found:
-                play_sound("Level-up.mp3")
+            if target_found or is_soft_reset_hunt:
+                if not is_soft_reset_hunt:
+                    play_sound("Level-up.mp3")
                 hunt_manager.set_target_pokemon_found()
                 target_encounters = hunt_db.increment_target_encounters(hunt_id)
                 print(f"{pokemon_name} #{target_encounters}!")
 
-            shiny_is_found = find_sparkles()
+            shiny_is_found = find_sparkles(is_starter_hunt)
 
             if ShutdownStateManager.get_instance().is_shutting_down():
                 return
 
             if shiny_is_found:
-                print(f"Congratulations! You found a shiny{f' {pokemon_name}' if target_found else ''}!✨")
+                print(f"Congratulations! You found a shiny{f' {pokemon_name}' if target_found or is_soft_reset_hunt else ''}!✨")
                 play_sound("shiny-pokemon.mp3", volume=0.5)
-                if target_found:
-                    play_sound("Congratulations.mp3", volume=1, block=True)
+                if target_found or is_soft_reset_hunt:
+                    play_sound("Congratulations.mp3", volume=0.5, block=True)
                     hunt_db.finish_hunt(hunt_id)
                 time.sleep(1)
 

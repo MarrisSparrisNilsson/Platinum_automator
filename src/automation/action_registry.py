@@ -1,6 +1,6 @@
 from src.automation.actions import egg_hunt, fishing_hunt, regular_hunt, soft_reset_hunt
-from src.core.enums import FishingTypes, HuntMode, WalkTypes
-from src.encounter_methods import regular
+from src.core.enums import FishingTypes, HuntMode, SoftResetTypes, WalkTypes
+from src.encounter_methods import regular, soft_reset
 from src.encounter_methods.Fishing import fishing
 from src.encounter_methods.Fishing.Feebas import feebas
 
@@ -40,7 +40,19 @@ ACTION_TYPES = {
     HuntMode.SOFT_RESET.value: {
         "type": HuntMode.SOFT_RESET,
         "action": soft_reset_hunt,
-        "method_required": False,
+        "method_required": True,
+        "methods": [
+            {
+                "method_name": SoftResetTypes.STATIC.value,
+                "method": soft_reset.static_pokemon_encounter_phase,
+                "args": None,
+            },
+            {
+                "method_name": SoftResetTypes.STARTER.value,
+                "method": soft_reset.starter_pokemon_encounter_phase,
+                "args": None,
+            },
+        ],
     },
     HuntMode.EGG.value: {
         "type": HuntMode.EGG,

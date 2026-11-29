@@ -1,8 +1,6 @@
 import threading
 import uuid
 
-from src.core.enums import EncounterTimeout, HuntMode
-
 
 class HuntStateManager:
     """Thread-safe singleton holding the bot's hunt state."""
@@ -32,25 +30,12 @@ class HuntStateManager:
 
         # Hunt cache
         self._was_hunted_today: bool = False
-        self._encounter_timeout = 0
         self._facing_direction: str = ""
         self._target_pokemon_found: bool = False
 
     @classmethod
     def get_instance(cls) -> "HuntStateManager":
         return cls()
-
-    # ------------------------------------------------------------------
-    # Internal helper (call only while holding self._lock)
-    # ------------------------------------------------------------------
-    @staticmethod
-    def _timeout_for(hunt_mode):
-        # fmt: off
-        return (
-            EncounterTimeout.LEGENDARY.value 
-            if hunt_mode == HuntMode.SOFT_RESET.value 
-            else EncounterTimeout.REGULAR.value
-        )
 
     # ------------------------------------------------------------------
     # Hunt state (save data)
@@ -81,7 +66,6 @@ class HuntStateManager:
                 self._pokemon_name = str(pokemon_name).upper()
             if hunt_mode is not None:
                 self._hunt_mode = hunt_mode
-                self._encounter_timeout = self._timeout_for(hunt_mode)
             if hunt_method is not None:
                 self._hunt_method = hunt_method
             if is_practice is not None:
@@ -99,15 +83,14 @@ class HuntStateManager:
         with self._lock:
             return self._hunt_mode
 
+    def get_hunt_method(self):
+        with self._lock:
+            return self._hunt_method
+
     def set_hunt_mode(self, hunt_mode, hunt_method=""):
         with self._lock:
             self._hunt_mode = hunt_mode
             self._hunt_method = hunt_method
-            self._encounter_timeout = self._timeout_for(hunt_mode)
-
-    def get_encounter_timeout(self):
-        with self._lock:
-            return self._encounter_timeout
 
     # ------------------------------------------------------------------
     # Hunt cache
