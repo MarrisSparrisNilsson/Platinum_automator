@@ -58,6 +58,10 @@ def select_menu_option() -> thread.Thread:
                     if hunt == HuntMenu.BACK:
                         continue
 
+                    date_match: int = str(hunt.last_time_hunted_date).find(get_date("%Y-%m-%d"))
+                    if date_match != -1:
+                        hunt_manager.set_was_hunted_today(True)
+
                     hunt_mode = hunt.hunt_mode
                     hunt_method = hunt.hunt_method
 
@@ -78,7 +82,7 @@ def select_menu_option() -> thread.Thread:
                         continue
 
                     is_practice = questionary.confirm("Is this a practice run? (Default=False)", default=False).ask()
-                    hunt_manager.set_hunt_state(pokemon_name, is_practice=is_practice)
+                    hunt_manager.set_hunt_state(pokemon_name=pokemon_name, is_practice=is_practice)
 
                     # Create new hunt and add to DB
                     hunt_id, pokemon_name, hunt_mode, hunt_method, is_practice = hunt_manager.get_hunt_state()
@@ -102,7 +106,7 @@ def select_menu_option() -> thread.Thread:
                     # print_all_hunts()
 
                 case HuntMenu.DELETE:
-                    hunt = select_hunt("Please select one record to be deleted:", False)
+                    hunt = select_hunt("Please select one record to be deleted:", False, True)
                     if hunt == HuntMenu.BACK:
                         continue
 
@@ -220,6 +224,7 @@ def load_action(hunt_mode, hunt_method) -> thread.Thread:
                 method = method_obj["method"]
                 args = method_obj["args"]
                 method_name = method_obj["method_name"]
+                break
 
         if method is None:
             method, args, method_name = select_search_func(hunt_mode)

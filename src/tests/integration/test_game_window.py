@@ -16,8 +16,10 @@ from src.automation import controls
 from src.automation.actions import watch_exit
 from src.core.App import app_context
 from src.core.Game import normalize_pixel_coords, normalize_region
+from src.definitions import SRC_DIR
 from src.states.Shutdown import ShutdownStateManager
 from src.vision.encounter_detector import get_encounter_pixels
+from src.vision.game_ui_detector import is_target_string_found
 from src.window.focus import set_window_focus
 from src.window.game_object_region_definitions import UI_ELEMENT_PIXELS, UI_ELEMENTS
 
@@ -164,7 +166,7 @@ def test_get_screen_pixels_from_mouse(window_state_init, MULTI_PIXEL_TEST=False)
 def test_normalize_pixel_coords(
     window_state_init,
     LOOP=False,
-    OFFSET=True,
+    OFFSET=False,
     X_OFFSET=False,
 ):
     window: Win32Window = window_state_init
@@ -186,8 +188,8 @@ def test_normalize_pixel_coords(
             x = UI_ELEMENT_PIXELS["registered_item"][0] + (section * offset if X_OFFSET else 0)
             y = UI_ELEMENT_PIXELS["registered_item"][1] + (section * offset if not X_OFFSET else 0)
         else:
-            x = UI_ELEMENT_PIXELS["bag_section_coord"][0]
-            y = UI_ELEMENT_PIXELS["bag_section_coord"][1]
+            x = UI_ELEMENT_PIXELS["save_box"][0]
+            y = UI_ELEMENT_PIXELS["save_box"][1]
 
         x, y = normalize_pixel_coords(x, y)
         capture_pixel_info(x, y)
@@ -200,14 +202,17 @@ def test_normalize_pixel_coords(
 
 
 @pytest.mark.integration
-def test_normalize_region_from_coords(window_state_init):
+def test_normalize_region_from_coords(
+    window_state_init,
+    read_text_from_region=True,
+):
     window: Win32Window = window_state_init
     window.activate()
     time.sleep(1)
 
     """NOTE: Select a pixel on the screen to test the normalization of pixel coordinates."""
 
-    region = normalize_region(region=UI_ELEMENTS["pokemon_name"])
+    region = normalize_region(region=UI_ELEMENTS["menu_name"])
 
     left, top, width, height = region
 
@@ -231,6 +236,12 @@ def test_normalize_region_from_coords(window_state_init):
     x_offset, y_offset = window.topleft
     print(f"Window size: {w}x{h}")
     print(f"Window position: {x_offset},{y_offset}")
+
+    if read_text_from_region:
+        name_path = SRC_DIR / "assets/images/local/menu_name.png"
+        pyautogui.screenshot(str(name_path), region)
+
+        is_target_string_found("Bag", name_path, print_reading=True)
 
     assert True
 
