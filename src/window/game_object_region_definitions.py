@@ -1,13 +1,23 @@
-UI_ELEMENTS = {
+GAME_OBJ_REGIONS = {
     "inventory_item": (13, 695, 110, 110),
     "pokemon_name": (3, 177, 240, 57),
     "menu": (509, 185, 124, 77),
     "menu_name": (700, 120, 200, 80),
     "run_btn": (2300, 1100, 550, 300),
     "item_name": (419, 150, 408, 50),
+    "grass_patch": (400, 445, 52, 45),
+    "pokeradar_area": (125, 180, 720, 620),
+    # "pokeradar_area": (195, 220, 575, 510),
 }
 
-UI_ELEMENT_PIXELS = {
+# ((x0, y0), (x1, y1))
+STATIC_IMAGE_REGIONS = {
+    # "player_box": (302, 204, 368, 290),
+    # "player_anchor_box": (326, 202, 392, 292),
+    "player_anchor_box": (326, 202, 392, 292),
+}
+
+GAME_OBJ_PIXELS = {
     "list_item_border": (399, 174),  # 402, 173
     "list_item_border_y_offset": 64,  # Used for "registered" mark as well
     "item_icon": (67, 750),
@@ -35,4 +45,8 @@ UI_ELEMENT_PIXELS = {
     "excl_right": (505, 350),
     "pokemon_battle_box": (301, 182),
     "starter_pokemon_battle_box": (657, 590),
+    "move1": (1195, 278),
+    "move2": (1686, 278),
+    "move3": (1195, 512),
+    "move4": (1686, 512),
 }

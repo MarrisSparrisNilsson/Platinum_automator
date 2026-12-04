@@ -2,20 +2,21 @@ import time
 
 import pyautogui
 
-from src.core.enums import SoftResetTypes
 from src.core.Game import normalize_pixel_coords, normalize_region
 from src.definitions import SRC_DIR
-from src.states.Hunt import HuntStateManager
 from src.states.Shutdown import ShutdownStateManager
 from src.vision.game_ui_detector import has_background_changed, is_target_string_found
-from src.window.game_object_region_definitions import UI_ELEMENT_PIXELS, UI_ELEMENTS
+from src.window.game_object_region_definitions import (
+    GAME_OBJ_PIXELS,
+    GAME_OBJ_REGIONS,
+)
 
 
 def find_pokemon_battle_box(is_starter_hunt: bool):
     pokemon_pixel = "starter_" if is_starter_hunt else ""
 
     # Wait for battle box to appear
-    x, y = normalize_pixel_coords(*UI_ELEMENT_PIXELS[pokemon_pixel + "pokemon_battle_box"])
+    x, y = normalize_pixel_coords(*GAME_OBJ_PIXELS[pokemon_pixel + "pokemon_battle_box"])
     while has_background_changed(x, y, pixelColor=(107, 115, 90)):
         if ShutdownStateManager.get_instance().is_shutting_down():
             return
@@ -26,7 +27,7 @@ def was_target_pokemon_found(pokemon_name: str):
     time.sleep(0.12)
     pokemon_name_img_path = SRC_DIR / "assets/images/local/pokemon_name.png"
 
-    region = normalize_region(region=UI_ELEMENTS["pokemon_name"])
+    region = normalize_region(region=GAME_OBJ_REGIONS["pokemon_name"])
     pyautogui.screenshot(str(pokemon_name_img_path), region)
 
     # # If 50% of the words that are in order match, we assume we found the target Pokémon
@@ -43,11 +44,11 @@ def find_sparkles(is_starter_hunt: bool):
 
     # LOOK FOR SHINY SPARKLES AT THESE POINTS
     coords = [
-        normalize_pixel_coords(*UI_ELEMENT_PIXELS[pokemon_pixel + "sparkle_1"]),
-        normalize_pixel_coords(*UI_ELEMENT_PIXELS[pokemon_pixel + "sparkle_2"]),
-        normalize_pixel_coords(*UI_ELEMENT_PIXELS[pokemon_pixel + "sparkle_3"]),
-        normalize_pixel_coords(*UI_ELEMENT_PIXELS[pokemon_pixel + "sparkle_4"]),
-        normalize_pixel_coords(*UI_ELEMENT_PIXELS[pokemon_pixel + "sparkle_5"]),
+        normalize_pixel_coords(*GAME_OBJ_PIXELS[pokemon_pixel + "sparkle_1"]),
+        normalize_pixel_coords(*GAME_OBJ_PIXELS[pokemon_pixel + "sparkle_2"]),
+        normalize_pixel_coords(*GAME_OBJ_PIXELS[pokemon_pixel + "sparkle_3"]),
+        normalize_pixel_coords(*GAME_OBJ_PIXELS[pokemon_pixel + "sparkle_4"]),
+        normalize_pixel_coords(*GAME_OBJ_PIXELS[pokemon_pixel + "sparkle_5"]),
     ]
 
     # DEFAULT PIXELS

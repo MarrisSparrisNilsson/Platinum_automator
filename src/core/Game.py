@@ -4,7 +4,7 @@ import pyautogui
 import pygetwindow
 
 from src.core.App import app_context
-from src.window.game_object_region_definitions import UI_ELEMENT_PIXELS
+from src.window.game_object_region_definitions import GAME_OBJ_PIXELS
 
 
 class GameContext:
@@ -19,8 +19,8 @@ class GameContext:
 
     def set_dialog_pixels(self):
         with self.lock:
-            normalized_dialog_1 = normalize_pixel_coords(*UI_ELEMENT_PIXELS["dialog_1"])
-            normalized_dialog_2 = normalize_pixel_coords(*UI_ELEMENT_PIXELS["dialog_2"])
+            normalized_dialog_1 = normalize_pixel_coords(*GAME_OBJ_PIXELS["dialog_1"])
+            normalized_dialog_2 = normalize_pixel_coords(*GAME_OBJ_PIXELS["dialog_2"])
 
             start_p = pyautogui.pixel(normalized_dialog_2[0], normalized_dialog_2[1])
             self.start_pixel = start_p
