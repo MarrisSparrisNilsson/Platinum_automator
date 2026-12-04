@@ -1,6 +1,7 @@
 import time
 
-from src.automation import controls, in_game_menu_controls
+from src.automation import controls, game_world_interactions
+from src.automation.game_menu_interactions import execute_inGame_menu_action
 from src.core.enums import InGameMenuSlots, UtilityItems
 from src.core.Game import game_context
 from src.database.repositories import FeebasRepository as feebas_state
@@ -93,18 +94,20 @@ def feebas_fishing(encounters=2):
 
     # Ensure player is turned in the right direction
     if start_pos == 0:
-        controls.move(tiles[0], 0)
+        game_world_interactions.move(tiles[0], 0)
     else:
         HuntStateManager.get_instance().set_facing_direction(tiles[start_pos])  # Set initial facing direction
 
     # Register Good Rod and Max repel
-    in_game_menu_controls.execute_inGame_menu_action(
+    execute_inGame_menu_action(
         InGameMenuSlots.BAG,
         [
             UtilityItems.MAX_REPEL,
             rod,
         ],
     )
+
+    use_repel = True
 
     if ShutdownStateManager.get_instance().is_shutting_down():
         return
@@ -167,10 +170,10 @@ def feebas_fishing(encounters=2):
         # =================================================================
         if tile == 0:
             print("\nSurf time!")
-            controls.surf()
+            game_world_interactions.surf()
             time.sleep(1.5)
         else:
-            make_feebas_fishing_movement(tiles, tile, walk_to_pos)
+            make_feebas_fishing_movement(tiles, tile, use_repel)
 
         if ShutdownStateManager.get_instance().is_shutting_down():
             return
