@@ -3,7 +3,7 @@ import time
 from src.automation import controls
 from src.core.enums import StarterNames
 from src.database.repositories import PokemonHuntRepository as hunt_state
-from src.encounter_methods.flee import soft_reset
+from src.encounter_methods.end_encounter import soft_reset
 from src.states.Hunt import HuntStateManager
 from src.states.Pause import PauseStateManager
 from src.states.Shutdown import ShutdownStateManager
