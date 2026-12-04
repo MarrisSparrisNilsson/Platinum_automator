@@ -18,18 +18,14 @@ from src.core.App import app_context
 from src.core.Game import normalize_pixel_coords, normalize_region
 from src.definitions import SRC_DIR
 from src.states.Shutdown import ShutdownStateManager
+from src.tests.integration.custom_fixtures import window_state_init
 from src.vision.encounter_detector import get_encounter_pixels
 from src.vision.game_ui_detector import is_target_string_found
 from src.window.focus import set_window_focus
-from src.window.game_object_region_definitions import UI_ELEMENT_PIXELS, UI_ELEMENTS
-
-
-@pytest.fixture
-def window_state_init():
-    app_context.set_window_state()
-    print()
-
-    return app_context.get_window()
+from src.window.game_object_region_definitions import (
+    GAME_OBJ_PIXELS,
+    GAME_OBJ_REGIONS,
+)
 
 
 @pytest.mark.integration
@@ -183,13 +179,13 @@ def test_normalize_pixel_coords(
     else:
         """NOTE: Select a pixel on the screen to test the normalization of pixel coordinates."""
         if OFFSET:
-            offset = UI_ELEMENT_PIXELS["list_item_border_y_offset"]
+            offset = GAME_OBJ_PIXELS["list_item_border_y_offset"]
             section = 4
-            x = UI_ELEMENT_PIXELS["registered_item"][0] + (section * offset if X_OFFSET else 0)
-            y = UI_ELEMENT_PIXELS["registered_item"][1] + (section * offset if not X_OFFSET else 0)
+            x = GAME_OBJ_PIXELS["registered_item"][0] + (section * offset if X_OFFSET else 0)
+            y = GAME_OBJ_PIXELS["registered_item"][1] + (section * offset if not X_OFFSET else 0)
         else:
-            x = UI_ELEMENT_PIXELS["save_box"][0]
-            y = UI_ELEMENT_PIXELS["save_box"][1]
+            x = GAME_OBJ_PIXELS["save_box"][0]
+            y = GAME_OBJ_PIXELS["save_box"][1]
 
         x, y = normalize_pixel_coords(x, y)
         capture_pixel_info(x, y)
@@ -204,7 +200,7 @@ def test_normalize_pixel_coords(
 @pytest.mark.integration
 def test_normalize_region_from_coords(
     window_state_init,
-    read_text_from_region=True,
+    read_text_from_region=False,
 ):
     window: Win32Window = window_state_init
     window.activate()
@@ -212,10 +208,16 @@ def test_normalize_region_from_coords(
 
     """NOTE: Select a pixel on the screen to test the normalization of pixel coordinates."""
 
-    region = normalize_region(region=UI_ELEMENTS["menu_name"])
+    region = normalize_region(region=GAME_OBJ_REGIONS["pokemon_name"])
 
     left, top, width, height = region
 
+    # pixel_list = [
+    #     (left, top),
+    #     (width, top),
+    #     (width, height),
+    #     (left, height),
+    # ]
     pixel_list = [
         (left, top),
         (left + width, top),
@@ -253,7 +255,7 @@ def test_get_all_pixels(window_state_init):
     time.sleep(1)
 
     print()
-    for name, p in UI_ELEMENT_PIXELS.items():
+    for name, p in GAME_OBJ_PIXELS.items():
         if type(p) is not int:
             x, y = p
             print(name, f"({x}, {y})")

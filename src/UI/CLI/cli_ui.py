@@ -174,13 +174,13 @@ def select_action() -> thread.Thread | None:
         if hunt_mode == HuntMenu.BACK:
             return None
 
-        method, args, method_name = select_search_func(hunt_mode.value)
-        hunt_manager.set_hunt_mode(hunt_mode.value, method_name)
+        if ACTION_TYPES[hunt_mode.value]["method_required"]:
+            method, args, method_name = select_search_func(hunt_mode.value)
+            hunt_manager.set_hunt_mode(hunt_mode.value, method_name)
 
         action = ACTION_TYPES[hunt_mode.value]["action"]
 
         if action is not None:
-
             return thread.Thread(
                 target=action,
                 name="___action_thread___",
@@ -195,7 +195,11 @@ def select_action() -> thread.Thread | None:
 
 
 def select_search_func(hunt_mode: str) -> tuple[str, any, str]:
-    methods = ACTION_TYPES[hunt_mode]["methods"]
+    try:
+        methods = ACTION_TYPES[hunt_mode]["methods"]
+    except KeyError:
+        print(f"Methods for {hunt_mode} does not exist.")
+        return None, None, None
 
     ans = questionary.select(
         message="Please select any of the search methods:",

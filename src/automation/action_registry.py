@@ -1,4 +1,10 @@
-from src.automation.actions import egg_hunt, fishing_hunt, regular_hunt, soft_reset_hunt
+from src.automation.actions import (
+    egg_hunt,
+    fishing_hunt,
+    pokeradar_hunt,
+    regular_hunt,
+    soft_reset_hunt,
+)
 from src.core.enums import FishingTypes, HuntMode, SoftResetTypes, WalkTypes
 from src.encounter_methods import regular, soft_reset
 from src.encounter_methods.Fishing import fishing
@@ -7,8 +13,8 @@ from src.encounter_methods.Fishing.Feebas import feebas
 ACTION_TYPES = {
     HuntMode.POKERADAR.value: {
         "type": HuntMode.POKERADAR,
-        "action": None,
-        "method_required": True,
+        "action": pokeradar_hunt,
+        "method_required": False,
     },
     HuntMode.FISHING.value: {
         "type": HuntMode.FISHING,

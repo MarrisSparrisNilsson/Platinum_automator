@@ -11,6 +11,7 @@ from src.core.App import app_context
 from src.core.enums import HuntMode, SoftResetTypes
 from src.core.Game import normalize_pixel_coords
 from src.database.repositories import PokemonHuntRepository as hunt_db
+from src.encounter_methods.end_encounter import flee_encounter
 from src.states.Hunt import HuntStateManager
 from src.states.Pause import PauseStateManager
 from src.states.Shutdown import ShutdownStateManager
@@ -20,7 +21,7 @@ from src.vision.battle_detector import (
     was_target_pokemon_found,
 )
 from src.window.focus import find_pause_and_resume
-from src.window.game_object_region_definitions import UI_ELEMENT_PIXELS
+from src.window.game_object_region_definitions import GAME_OBJ_PIXELS
 
 
 def is_exclamation_mark(x, y) -> bool:
@@ -31,10 +32,10 @@ def is_exclamation_mark(x, y) -> bool:
 
 def find_exclamation_mark() -> bool:
     exc_points = {
-        "w": normalize_pixel_coords(*UI_ELEMENT_PIXELS["excl_middle_up"]),
-        "a": normalize_pixel_coords(*UI_ELEMENT_PIXELS["excl_left"]),
-        "s": normalize_pixel_coords(*UI_ELEMENT_PIXELS["excl_middle_down"]),
-        "d": normalize_pixel_coords(*UI_ELEMENT_PIXELS["excl_right"]),
+        "w": normalize_pixel_coords(*GAME_OBJ_PIXELS["excl_middle_up"]),
+        "a": normalize_pixel_coords(*GAME_OBJ_PIXELS["excl_left"]),
+        "s": normalize_pixel_coords(*GAME_OBJ_PIXELS["excl_middle_down"]),
+        "d": normalize_pixel_coords(*GAME_OBJ_PIXELS["excl_right"]),
     }
 
     direction = HuntStateManager.get_instance().get_facing_direction()
@@ -124,8 +125,13 @@ def encounter_detection(
     hunt_id = hunt_manager.get_hunt_id()
     hunt_mode = hunt_manager.get_hunt_mode()
 
-    is_soft_reset_hunt = hunt_mode == HuntMode.SOFT_RESET.value
     is_starter_hunt = SoftResetTypes.STARTER.value == hunt_manager.get_hunt_method()
+    is_radar_hunt = is_soft_reset_hunt = False
+
+    if hunt_mode == HuntMode.SOFT_RESET.value:
+        is_soft_reset_hunt = True
+    elif hunt_mode == HuntMode.POKERADAR.value:
+        is_radar_hunt = True
 
     shiny_is_found = False
     while not shiny_is_found:
@@ -177,5 +183,9 @@ def encounter_detection(
                     time.sleep(1)
                 # -----------------------------------------
 
-            end_encounter_func()
+            # Pokeradar chain break
+            if not target_found and is_radar_hunt:
+                flee_encounter()
+            else:
+                end_encounter_func()
             pause_search_encounter_event.set()  # Resumes search_encounter_func
