@@ -3,7 +3,7 @@ import time
 import emoji
 import pyautogui
 
-from src.automation import controls, game_world_interactions
+from src.automation import controls, emulator_interactions
 from src.states.Pause import PauseStateManager
 from src.states.Shutdown import ShutdownStateManager
 from src.vision import encounter_detector
@@ -31,7 +31,7 @@ def fishing(encounters, walking_status=False):
             if ShutdownStateManager.get_instance().is_shutting_down():
                 return
 
-            game_world_interactions.use_registered_key_item()  # Use fishing rod
+            emulator_interactions.use_registered_key_item()  # Use fishing rod
 
             while not exclamation_mark_found and not dialog_is_open():
                 if not PauseStateManager.get_instance().get_search_encounter_pause_state().is_set():

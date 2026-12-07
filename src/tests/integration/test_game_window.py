@@ -14,11 +14,13 @@ from pygetwindow import Win32Window
 
 from src.automation import controls
 from src.automation.actions import watch_exit
+from src.automation.emulator_interactions import click_coord, switch_LCD_layout
 from src.core.App import app_context
+from src.core.enums import LCDLayoutOptions
 from src.core.Game import normalize_pixel_coords, normalize_region
 from src.definitions import SRC_DIR
 from src.states.Shutdown import ShutdownStateManager
-from src.tests.integration.custom_fixtures import window_state_init
+from src.tests.integration.custom_fixtures import activate_window, window_state_init
 from src.vision.encounter_detector import get_encounter_pixels
 from src.vision.game_ui_detector import is_target_string_found
 from src.window.focus import set_window_focus
@@ -132,11 +134,7 @@ def test_get_screen_pixels_from_float(window_state_init):
 
 
 @pytest.mark.integration
-def test_get_screen_pixels_from_mouse(window_state_init, MULTI_PIXEL_TEST=False):
-    window: Win32Window = window_state_init
-    window.activate()
-    time.sleep(1)
-
+def test_get_screen_pixels_from_mouse(activate_window, MULTI_PIXEL_TEST=False):
     """NOTE: Use 'esc' button to exit the loop inside monitor_window to finish the test."""
 
     if MULTI_PIXEL_TEST:
@@ -160,14 +158,12 @@ def test_get_screen_pixels_from_mouse(window_state_init, MULTI_PIXEL_TEST=False)
 
 @pytest.mark.integration
 def test_normalize_pixel_coords(
-    window_state_init,
+    activate_window,
     LOOP=False,
     OFFSET=False,
     X_OFFSET=False,
+    NORMALIZE=False,
 ):
-    window: Win32Window = window_state_init
-    window.activate()
-    time.sleep(1)
 
     if LOOP:
         """LOOP PIXELS"""
@@ -184,10 +180,10 @@ def test_normalize_pixel_coords(
             x = GAME_OBJ_PIXELS["registered_item"][0] + (section * offset if X_OFFSET else 0)
             y = GAME_OBJ_PIXELS["registered_item"][1] + (section * offset if not X_OFFSET else 0)
         else:
-            x = GAME_OBJ_PIXELS["save_box"][0]
-            y = GAME_OBJ_PIXELS["save_box"][1]
+            x, y = GAME_OBJ_PIXELS["emulator_view_btn"]
 
-        x, y = normalize_pixel_coords(x, y)
+        if NORMALIZE:
+            x, y = normalize_pixel_coords(x, y)
         capture_pixel_info(x, y)
 
     """NOTE: Use 'esc' button to exit the loop inside monitor_window to finish the test."""
@@ -199,13 +195,9 @@ def test_normalize_pixel_coords(
 
 @pytest.mark.integration
 def test_normalize_region_from_coords(
-    window_state_init,
+    activate_window,
     read_text_from_region=False,
 ):
-    window: Win32Window = window_state_init
-    window.activate()
-    time.sleep(1)
-
     """NOTE: Select a pixel on the screen to test the normalization of pixel coordinates."""
 
     region = normalize_region(region=GAME_OBJ_REGIONS["pokemon_name"])
@@ -249,10 +241,7 @@ def test_normalize_region_from_coords(
 
 
 @pytest.mark.integration
-def test_get_all_pixels(window_state_init):
-    window: Win32Window = window_state_init
-    window.activate()
-    time.sleep(1)
+def test_get_all_pixels(activate_window):
 
     print()
     for name, p in GAME_OBJ_PIXELS.items():
@@ -262,5 +251,14 @@ def test_get_all_pixels(window_state_init):
             keyboard.wait("esc")
 
             pyautogui.moveTo(x, y)
+
+    assert True
+
+
+def test_switch_LCD_layout(
+    activate_window,
+    layout_type: LCDLayoutOptions = LCDLayoutOptions.ONE_LCD,
+):
+    switch_LCD_layout(layout_type)
 
     assert True

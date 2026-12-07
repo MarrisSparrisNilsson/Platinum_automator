@@ -6,8 +6,8 @@ import keyboard
 import pyautogui
 
 from src.automation import controls
+from src.automation.emulator_interactions import move_by_dx_dy
 from src.automation.game_menu_interactions import execute_inGame_menu_action
-from src.automation.game_world_interactions import move_by_dx_dy
 from src.core.enums import InGameMenuSlots, UtilityItems
 from src.core.Game import normalize_pixel_coords, normalize_region
 from src.definitions import SRC_DIR

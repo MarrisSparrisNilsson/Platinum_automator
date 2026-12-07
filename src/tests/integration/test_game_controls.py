@@ -8,10 +8,12 @@ from pygetwindow import Win32Window
 
 from src.automation import controls
 from src.automation.actions import watch_exit
-from src.automation.game_world_interactions import move, move_by_dx_dy
+from src.automation.emulator_interactions import move, move_by_dx_dy
+from src.core.enums import StarterNames
+from src.encounter_methods.soft_reset import select_brief_case_starter
 from src.states.Pause import PauseStateManager
 from src.states.Shutdown import ShutdownStateManager
-from src.tests.integration.custom_fixtures import window_state_init
+from src.tests.integration.custom_fixtures import activate_window, window_state_init
 
 
 @pytest.mark.integration
@@ -92,3 +94,10 @@ def test_clear_movement(window_state_init):
     controls.clear_movement()
 
     assert True
+
+
+def test_select_brief_case_starter(
+    activate_window,
+    starter_pokemon=StarterNames.PIPLUP.value,
+):
+    select_brief_case_starter(starter_pokemon)

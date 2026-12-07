@@ -6,6 +6,7 @@ import pyautogui
 from src.automation import controls
 from src.automation.controls import a_button, require_desmume_focus
 from src.automation.game_menu_interactions import check_repel_status
+from src.core.enums import LCDLayoutOptions
 from src.core.Game import game_context
 from src.states.Hunt import HuntStateManager
 from src.states.Pause import PauseStateManager
@@ -13,6 +14,7 @@ from src.states.Shutdown import ShutdownStateManager
 from src.vision.game_ui_detector import (
     dialog_is_open,
 )
+from src.window.game_object_region_definitions import GAME_OBJ_PIXELS
 
 
 @controls.require_desmume_focus
@@ -157,5 +159,23 @@ def surf():
     for _ in range(7):
         time.sleep(0.5)
         a_button()
+
+
+def switch_LCD_layout(layout_type: LCDLayoutOptions):
+    click_coord(*GAME_OBJ_PIXELS["emulator_view_btn"])
+    time.sleep(0.1)
+    pyautogui.moveTo(*GAME_OBJ_PIXELS["LCD_layout"])
+    time.sleep(0.1)
+    pyautogui.moveTo(*GAME_OBJ_PIXELS["LCD_option"], duration=0.2)
+
+    option = (
+        GAME_OBJ_PIXELS["LCD_option"][0],
+        GAME_OBJ_PIXELS["LCD_option"][1] + layout_type.value * GAME_OBJ_PIXELS["LCD_option_offset"],
+    )
+    pyautogui.moveTo(
+        *option,
+        duration=0.2,
+    )
+    click_coord(*option)
     #     return True
     # return False

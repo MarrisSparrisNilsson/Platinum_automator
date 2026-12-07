@@ -3,7 +3,7 @@ import time
 
 import keyboard
 
-from src.automation import game_world_interactions
+from src.automation import emulator_interactions
 from src.states.Pause import PauseStateManager
 from src.states.Shutdown import ShutdownStateManager
 
@@ -24,7 +24,7 @@ def walk_random(_):
         last_dir = random_dir
 
         random_steps = random.randint(1, 4)
-        game_world_interactions.move_by_key_idx(random_dir, random_steps)
+        emulator_interactions.move_by_key_idx(random_dir, random_steps)
 
 
 def lets_try_spinning(steps):
@@ -39,7 +39,7 @@ def lets_try_spinning(steps):
             if ShutdownStateManager.get_instance().is_shutting_down():
                 return
 
-            game_world_interactions.move_by_key_idx(move_key_idx, steps)
+            emulator_interactions.move_by_key_idx(move_key_idx, steps)
 
 
 def walk_straight_down(steps=1):

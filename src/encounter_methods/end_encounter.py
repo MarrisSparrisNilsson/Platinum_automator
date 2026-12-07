@@ -4,7 +4,7 @@ import keyboard
 import pyautogui
 
 from src.automation import controls
-from src.automation.game_world_interactions import click_coord
+from src.automation.emulator_interactions import click_coord
 from src.core.App import app_context
 from src.states.Shutdown import ShutdownStateManager
 

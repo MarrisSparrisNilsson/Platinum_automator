@@ -2,7 +2,7 @@ import json
 
 import numpy as np
 
-from src.automation import game_world_interactions
+from src.automation import emulator_interactions
 from src.definitions import SRC_DIR
 
 
@@ -79,11 +79,11 @@ def make_feebas_fishing_movement(tiles: list, tile: int, use_repel: bool):
     turn_dir: str = tiles[tile + 1 if (tile + 1) < len(tiles) else tile]
 
     if take_step(tile):
-        game_world_interactions.move(walk_dir, 1, use_repel=use_repel)  # Step
+        emulator_interactions.move(walk_dir, 1, use_repel=use_repel)  # Step
 
     # Prevents double steps and overstepping
     if not take_step(tile) or not turn_dir == walk_dir:
-        game_world_interactions.move(turn_dir, 0)  # Turn
+        emulator_interactions.move(turn_dir, 0)  # Turn
 
 
 def non_cleared_tile_ranges(tile_ranges: list[tuple[int, int]], index: int) -> None:

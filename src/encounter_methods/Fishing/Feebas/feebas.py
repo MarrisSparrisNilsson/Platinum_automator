@@ -1,6 +1,6 @@
 import time
 
-from src.automation import controls, game_world_interactions
+from src.automation import controls, emulator_interactions
 from src.automation.game_menu_interactions import execute_inGame_menu_action
 from src.core.enums import InGameMenuSlots, UtilityItems
 from src.core.Game import game_context
@@ -94,7 +94,7 @@ def feebas_fishing(encounters=2):
 
     # Ensure player is turned in the right direction
     if start_pos == 0:
-        game_world_interactions.move(tiles[0], 0)
+        emulator_interactions.move(tiles[0], 0)
     else:
         HuntStateManager.get_instance().set_facing_direction(tiles[start_pos])  # Set initial facing direction
 
@@ -170,7 +170,7 @@ def feebas_fishing(encounters=2):
         # =================================================================
         if tile == 0:
             print("\nSurf time!")
-            game_world_interactions.surf()
+            emulator_interactions.surf()
             time.sleep(1.5)
         else:
             make_feebas_fishing_movement(tiles, tile, use_repel)
