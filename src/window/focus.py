@@ -1,5 +1,4 @@
 import threading as thread
-import time
 
 import pyautogui
 import pygetwindow as pywindow

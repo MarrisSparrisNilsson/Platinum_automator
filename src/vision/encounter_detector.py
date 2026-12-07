@@ -7,8 +7,9 @@ import pyautogui
 
 from src.audio.sound_player import play_sound
 from src.automation import controls
+from src.automation.emulator_interactions import switch_LCD_layout
 from src.core.App import app_context
-from src.core.enums import HuntMode, SoftResetTypes
+from src.core.enums import HuntMode, LCDLayoutOptions, SoftResetTypes
 from src.core.Game import normalize_pixel_coords
 from src.database.repositories import PokemonHuntRepository as hunt_db
 from src.encounter_methods.end_encounter import flee_encounter
@@ -70,15 +71,20 @@ def get_encounter_pixels() -> tuple[tuple[int, int], tuple[int, int]]:
         int(window_height * 0.50),
     )
 
-    return pixel_one, pixel_two
+    return normalize_pixel_coords(*pixel_one), normalize_pixel_coords(*pixel_two)
 
 
 def has_encounter_started(pixel_one: tuple[int, int], pixel_two: tuple[int, int]):
-    pixel_one_is_black = pyautogui.pixelMatchesColor(*pixel_one, (0, 0, 0))
-    pixel_two_is_black = pyautogui.pixelMatchesColor(*pixel_two, (0, 0, 0))
+    pixel_screen_one_is_black = pyautogui.pixelMatchesColor(*pixel_one, (0, 0, 0))
+    pixel_screen_two_is_black = pyautogui.pixelMatchesColor(*pixel_two, (0, 0, 0))
+
+    if app_context.is_one_lcd():
+        screen_pixels = pixel_screen_one_is_black
+    else:
+        screen_pixels = pixel_screen_one_is_black and pixel_screen_two_is_black
 
     time.sleep(0.1)
-    if pixel_one_is_black and pixel_two_is_black:
+    if screen_pixels:
         encounters = hunt_db.increment_encounters(HuntStateManager.get_instance().get_hunt_id())
 
         print(f"\n\nEncounter #{encounters} started!👊💥")
@@ -125,7 +131,7 @@ def encounter_detection(
     hunt_id = hunt_manager.get_hunt_id()
     hunt_mode = hunt_manager.get_hunt_mode()
 
-    is_starter_hunt = SoftResetTypes.STARTER.value == hunt_manager.get_hunt_method()
+    is_starter_hunt = hunt_manager.is_starter_hunt()
     is_radar_hunt = is_soft_reset_hunt = False
 
     if hunt_mode == HuntMode.SOFT_RESET.value:
@@ -176,6 +182,8 @@ def encounter_detection(
 
                 # --- Shiny tests (Commented/False by default) ---
                 if not flee_from_shiny:
+                    if app_context.is_one_lcd():
+                        switch_LCD_layout(LCDLayoutOptions.HORIZONTAL)
                     return  # Exit encounter_detection loop and function
                 else:
                     shiny_is_found = False

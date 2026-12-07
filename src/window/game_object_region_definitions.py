@@ -49,4 +49,9 @@ GAME_OBJ_PIXELS = {
     "move2": (1686, 278),
     "move3": (1195, 512),
     "move4": (1686, 512),
+    "emulator_view_btn": (53, 40),
+    "LCD_layout": (212, 63),
+    "LCD_option": (257, 63),
+    "LCD_option_offset": 23,
+    "blue_start_background_coords": (45, 445),
 }

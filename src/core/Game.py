@@ -48,7 +48,7 @@ def normalize_pixel_coords(x: int, y: int):
     w, h = window.size
     x_offset, y_offset = window.topleft
 
-    standard_width = 1940
+    standard_width = 1040 if app_context.is_one_lcd() else 1940
     standard_height = 856
     static_height = 80
     window_x_border = 7

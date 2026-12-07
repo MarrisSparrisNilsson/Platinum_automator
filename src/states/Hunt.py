@@ -1,6 +1,8 @@
 import threading
 import uuid
 
+from src.core.enums import SoftResetTypes
+
 
 class HuntStateManager:
     """Thread-safe singleton holding the bot's hunt state."""
@@ -119,6 +121,9 @@ class HuntStateManager:
     def get_target_pokemon_found(self) -> bool:
         with self._lock:
             return self._target_pokemon_found
+
+    def is_starter_hunt(self):
+        return SoftResetTypes.STARTER.value == self.get_hunt_method()
 
     def reset_hunt_cache(self):
         """Clear per-run cache without touching the saved hunt data."""

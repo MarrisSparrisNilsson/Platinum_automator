@@ -85,3 +85,9 @@ class FeebasHuntConfig(Enum):
     START_TO_POS = auto()
     START_TO_FURTHEST = auto()
     POS_TO_NEW = auto()
+
+
+class LCDLayoutOptions(IntEnum):
+    VERTICAL = 0
+    HORIZONTAL = 1
+    ONE_LCD = 2

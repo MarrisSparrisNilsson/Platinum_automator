@@ -26,6 +26,10 @@ class ApplicationContext:
         self.window = window
         return self.window
 
+    def is_one_lcd(self):
+        w, h = self.window_size
+        return 0 <= abs(w - h) < max(w, h) / 2
+
     def set_window_state(self):
         """
         Find the DeSmuME window and update
