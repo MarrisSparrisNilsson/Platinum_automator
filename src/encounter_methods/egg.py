@@ -4,6 +4,7 @@ import keyboard
 import pyautogui
 
 from src.automation import controls
+from src.automation.emulator_interactions import click_coord
 from src.core.App import app_context
 from src.core.Game import game_context
 from src.states.Shutdown import ShutdownStateManager
@@ -111,7 +112,7 @@ def get_egg():
         # =====================
 
         # Refresh Poketch
-        controls.click_coord(w * 3 / 4, h / 2)
+        click_coord(w * 3 / 4, h / 2)
         # if automation.dialog_is_open():
 
         if not has_background_changed(x, y, pixel):

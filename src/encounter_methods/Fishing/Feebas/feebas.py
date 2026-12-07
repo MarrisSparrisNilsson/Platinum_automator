@@ -1,6 +1,7 @@
 import time
 
-from src.automation import controls, in_game_menu_controls
+from src.automation import controls, emulator_interactions
+from src.automation.game_menu_interactions import execute_inGame_menu_action
 from src.core.enums import InGameMenuSlots, UtilityItems
 from src.core.Game import game_context
 from src.database.repositories import FeebasRepository as feebas_state
@@ -19,6 +20,7 @@ from src.states.Pause import PauseStateManager
 from src.states.Shutdown import ShutdownStateManager
 from src.UI.CLI.Fishing.feebas_menus import (
     feebas_hunt_configuration,
+    select_rod,
     select_start_shore_pos,
 )
 from src.utils.helpers import get_date, shutdown
@@ -78,9 +80,11 @@ def feebas_fishing(encounters=2):
 
         fish_at_pos = feebas_info["latest_tile"]
 
-    controls.switch_tab()
     print("Non-cleared tile ranges:", tile_ranges)
     print(f"Cleared percentage: {get_cleared_percentage(tile_ranges, len(tiles)):.2f}%")
+
+    controls.switch_tab()
+    rod = select_rod()
     walk_to_pos, start_pos, new_fish_at_pos = feebas_hunt_configuration(
         fish_at_pos,
         len(tiles),
@@ -90,18 +94,20 @@ def feebas_fishing(encounters=2):
 
     # Ensure player is turned in the right direction
     if start_pos == 0:
-        controls.move(tiles[0], 0)
+        emulator_interactions.move(tiles[0], 0)
     else:
         HuntStateManager.get_instance().set_facing_direction(tiles[start_pos])  # Set initial facing direction
 
     # Register Good Rod and Max repel
-    in_game_menu_controls.execute_inGame_menu_action(
+    execute_inGame_menu_action(
         InGameMenuSlots.BAG,
         [
             UtilityItems.MAX_REPEL,
-            UtilityItems.GOOD_ROD,
+            rod,
         ],
     )
+
+    use_repel = True
 
     if ShutdownStateManager.get_instance().is_shutting_down():
         return
@@ -144,7 +150,7 @@ def feebas_fishing(encounters=2):
             time.sleep(3)
 
             non_cleared_tile_ranges(tile_ranges, tile)
-            feebas_state.increment_tile_count_tracking(tile, tile_ranges)
+            feebas_state.increment_tile_count_tracking(tile + 1, tile_ranges)
 
             # Don't touch
             PauseStateManager.get_instance().check_search_encounter_breakpoint(
@@ -164,10 +170,10 @@ def feebas_fishing(encounters=2):
         # =================================================================
         if tile == 0:
             print("\nSurf time!")
-            controls.surf()
+            emulator_interactions.surf()
             time.sleep(1.5)
         else:
-            make_feebas_fishing_movement(tiles, tile, walk_to_pos)
+            make_feebas_fishing_movement(tiles, tile, use_repel)
 
         if ShutdownStateManager.get_instance().is_shutting_down():
             return

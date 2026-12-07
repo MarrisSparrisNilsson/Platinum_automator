@@ -2,12 +2,8 @@ import json
 
 import numpy as np
 
-from src.automation import controls
+from src.automation import emulator_interactions
 from src.definitions import SRC_DIR
-from src.states.Pause import PauseStateManager
-from src.vision.game_ui_detector import check_repel_status
-
-# from pathlib import Path
 
 
 def take_step(tile):
@@ -78,21 +74,16 @@ def read_tiles():
         exit(-1)
 
 
-def make_feebas_fishing_movement(tiles: list, tile: int, walk_to_pos: bool):
-    walk_dir = tiles[tile]
-    turn_dir = tiles[tile + 1 if (tile + 1) < len(tiles) else tile]
+def make_feebas_fishing_movement(tiles: list, tile: int, use_repel: bool):
+    walk_dir: str = tiles[tile]
+    turn_dir: str = tiles[tile + 1 if (tile + 1) < len(tiles) else tile]
 
     if take_step(tile):
-        controls.move(walk_dir, 1)  # Step
-
-    # If a new repel was activated, and we should continue fishing instead of walking
-    if check_repel_status() and not walk_to_pos:
-        # Resumes encounter detection
-        PauseStateManager.get_instance().get_encounter_pause_state().set()
+        emulator_interactions.move(walk_dir, 1, use_repel=use_repel)  # Step
 
     # Prevents double steps and overstepping
     if not take_step(tile) or not turn_dir == walk_dir:
-        controls.move(turn_dir, 0)  # Turn
+        emulator_interactions.move(turn_dir, 0)  # Turn
 
 
 def non_cleared_tile_ranges(tile_ranges: list[tuple[int, int]], index: int) -> None:

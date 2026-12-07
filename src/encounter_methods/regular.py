@@ -3,7 +3,7 @@ import time
 
 import keyboard
 
-from src.automation import controls
+from src.automation import emulator_interactions
 from src.states.Pause import PauseStateManager
 from src.states.Shutdown import ShutdownStateManager
 
@@ -24,19 +24,22 @@ def walk_random(_):
         last_dir = random_dir
 
         random_steps = random.randint(1, 4)
-        controls.move(direction=random_dir, steps=random_steps)
+        emulator_interactions.move_by_key_idx(random_dir, random_steps)
 
 
 def lets_try_spinning(steps):
     print("Character is spinning")
 
+    # Resume encounter detection
+    PauseStateManager().get_instance().get_encounter_pause_state().set()
+
     while True:
-        for direction_int in range(4):
+        for move_key_idx in range(4):
             PauseStateManager.get_instance().check_search_encounter_breakpoint("Spinning is paused.", "Spinning now continues:")
             if ShutdownStateManager.get_instance().is_shutting_down():
                 return
 
-            controls.move(direction_int, steps)
+            emulator_interactions.move_by_key_idx(move_key_idx, steps)
 
 
 def walk_straight_down(steps=1):
